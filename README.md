@@ -97,8 +97,14 @@ flutter build web --release --base-href /GA-RTR/
 
 ## Install
 
-Download `GA-RTR-1.0.0.apk` from the Releases page and open it on the phone. Android will warn
-that the app is not from Play; allow installation for your browser or file manager once.
+Download one file from the Releases page - one is enough, they are the same build split by CPU:
+
+- `GA-RTR-1.0.0-arm64.apk` - a normal modern phone. Take this one if you are not sure.
+- `GA-RTR-1.0.0-armeabi-v7a.apk` - an older 32-bit phone.
+- `GA-RTR-1.0.0-x86_64.apk` - an emulator.
+
+Open the downloaded file on the phone. Android will warn that the app is not from Play; allow
+installation for your browser or file manager once.
 
 ## Test scenarios
 
