@@ -53,6 +53,7 @@ class GaTheme {
         fontFamily: 'Roboto',
       ),
       dividerColor: line,
+      pageTransitionsTheme: GaPageTransitions.theme,
       snackBarTheme: SnackBarThemeData(
         backgroundColor: dark ? GaColors.darkSurfaceAlt : GaColors.lightText,
         contentTextStyle: TextStyle(color: dark ? GaColors.darkText : Colors.white),
@@ -90,4 +91,51 @@ class GaTheme {
   }
 
   static const cardRadius = 22.0;
+}
+
+/// One transition for every platform.
+///
+/// The default Cupertino/Material builders slide the new route in from the
+/// leading edge (the left edge in Arabic RTL) while the previous route stays
+/// painted behind it. On the web build a captured frame of that slide shows two
+/// screens side by side, which reads as a drawing fault. A fade with a small
+/// vertical lift never puts two routes next to each other, on any platform.
+class GaPageTransitions extends PageTransitionsBuilder {
+  const GaPageTransitions();
+
+  static const PageTransitionsTheme theme = PageTransitionsTheme(
+    builders: <TargetPlatform, PageTransitionsBuilder>{
+      TargetPlatform.android: GaPageTransitions(),
+      TargetPlatform.iOS: GaPageTransitions(),
+      TargetPlatform.linux: GaPageTransitions(),
+      TargetPlatform.macOS: GaPageTransitions(),
+      TargetPlatform.windows: GaPageTransitions(),
+      TargetPlatform.fuchsia: GaPageTransitions(),
+    },
+  );
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final curved = CurvedAnimation(
+      parent: animation,
+      curve: Curves.easeOutCubic,
+      reverseCurve: Curves.easeInCubic,
+    );
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.04),
+          end: Offset.zero,
+        ).animate(curved),
+        child: child,
+      ),
+    );
+  }
 }

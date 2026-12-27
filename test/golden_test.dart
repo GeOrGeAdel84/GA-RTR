@@ -10,6 +10,7 @@ import 'package:ga_rtr/screens/devices.dart';
 import 'package:ga_rtr/screens/home.dart';
 import 'package:ga_rtr/log.dart';
 import 'package:ga_rtr/screens/limits.dart';
+import 'package:ga_rtr/screens/login.dart';
 import 'package:ga_rtr/screens/logs.dart';
 import 'package:ga_rtr/screens/networks.dart';
 import 'package:ga_rtr/screens/speed.dart';
@@ -162,5 +163,53 @@ void main() {
     await tester.pumpWidget(wrap(const LogsScreen()));
     await tester.pump(const Duration(milliseconds: 300));
     await expectLater(find.byType(LogsScreen), matchesGoldenFile('goldens/logs_dark_ar.png'));
+  });
+
+  testWidgets('login biometric dark ar', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    await prime();
+    app.bioReady = true;
+    app.bioOn = true;
+    await tester.pumpWidget(wrap(const RouterLoginSheet()));
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(
+        find.byType(RouterLoginSheet), matchesGoldenFile('goldens/login_bio_dark_ar.png'));
+  });
+
+  testWidgets('login biometric light en', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    await prime(arabic: false, dark: false);
+    app.bioReady = true;
+    app.bioOn = false;
+    await tester.pumpWidget(wrap(const RouterLoginSheet(), dark: false));
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(
+        find.byType(RouterLoginSheet), matchesGoldenFile('goldens/login_bio_light_en.png'));
+  });
+
+  testWidgets('account biometric dark ar', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    await prime();
+    app.bioReady = true;
+    app.bioOn = true;
+    await tester.pumpWidget(wrap(const AccountScreen()));
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(
+        find.byType(AccountScreen), matchesGoldenFile('goldens/account_bio_dark_ar.png'));
+  });
+
+  testWidgets('account biometric light en', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3.0;
+    await prime(arabic: false, dark: false);
+    app.bioReady = true;
+    app.bioOn = true;
+    await tester.pumpWidget(wrap(const AccountScreen(), dark: false));
+    await tester.pump(const Duration(milliseconds: 300));
+    await expectLater(
+        find.byType(AccountScreen), matchesGoldenFile('goldens/account_bio_light_en.png'));
   });
 }

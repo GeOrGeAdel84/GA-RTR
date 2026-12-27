@@ -77,6 +77,68 @@ class AccountScreen extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         GaCard(
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.fingerprint,
+                      size: 22, color: dark ? GaColors.cyan : GaColors.blue),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l.t('bio_title'),
+                            style: const TextStyle(
+                                fontSize: 14, fontWeight: FontWeight.w700)),
+                        const SizedBox(height: 2),
+                        Text(l.t('bio_sub'),
+                            style: TextStyle(
+                                fontSize: 11,
+                                color: dark ? GaColors.darkMuted : GaColors.lightMuted)),
+                      ],
+                    ),
+                  ),
+                  Switch(
+                    value: app.bioOn,
+                    onChanged: !app.bioReady
+                        ? null
+                        : (v) async {
+                            if (v) {
+                              await showRouterLogin(context);
+                            } else {
+                              await app.disableBio();
+                            }
+                          },
+                  ),
+                ],
+              ),
+              if (!app.bioReady)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    app.isWeb ? l.t('bio_unsupported') : l.t('bio_none_enrolled'),
+                    style: TextStyle(
+                        fontSize: 11,
+                        color: dark ? GaColors.darkMuted : GaColors.lightMuted),
+                  ),
+                ),
+              if (app.bioOn)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    onPressed: () => app.disableBio(),
+                    child: Text(l.t('bio_clear'),
+                        style: const TextStyle(fontSize: 12, color: GaColors.danger)),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+        GaCard(
           gradient: const LinearGradient(
             colors: [GaColors.violet, Color(0xFF3E2A7A)],
             begin: Alignment.centerLeft,

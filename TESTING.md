@@ -73,3 +73,42 @@ test network, plus a phone to install the APK on.
 - No physical router was available, so R1–R15 are checked against the protocol shape and the
   mock responses, not against hardware.
 - The browser build cannot open SOAP to the LAN, so its router calls are sample data by design.
+
+## Biometric unlock (1.1)
+
+| # | Step | Expected |
+|---|------|----------|
+| B1 | Phone with a fingerprint or face enrolled, app installed | Account screen shows "Unlock with fingerprint / Face ID" with the switch off |
+| B2 | Turn the switch on | Router login sheet opens; the biometric switch is there and off |
+| B3 | Type the router password, turn the biometric switch on, tap Sign in | Sign-in succeeds, the login is written to the Android Keystore / iOS Keychain, the switch on the account screen is on |
+| B4 | Close the app fully, reopen, tap "Log in to a new router" | "Unlock with biometrics" button at the top of the sheet |
+| B5 | Tap it and pass the fingerprint prompt | Signed in with the stored password, sheet closes |
+| B6 | Tap it and cancel the prompt | "Biometrics did not pass" note, the password fields stay usable |
+| B7 | Fail the fingerprint 5 times | System prompt falls back to the device PIN or refuses; the password form is still there |
+| B8 | Phone with no fingerprint enrolled | Switch is greyed out with "No fingerprint or face is enrolled on this phone" |
+| B9 | Web page | Switch is greyed out with "Biometrics work in the Android or iPhone app" |
+| B10 | Account screen, tap "Delete the saved login" | Vault entry removed, switch off, next unlock needs the password |
+
+Log lines: `bio ready=… on=… platform=…`, `bio saved behind biometrics ip=…`,
+`bio prompt passed=…`, `bio unlock ok=…`, `bio saved login deleted`.
+
+## Page transition on the web build
+
+The cause here is inferred from a screenshot of a split frame he sent, not observed in a
+reproduction. Seven captures on the live URL at 390x844 with an iPhone user agent, plus a
+desktop-to-phone resize in the middle of a session, all painted fully. What the sent frame
+matches is the route slide: the app had no page-transition theme, so the platform default
+slid the new screen in from the leading edge - the left edge in Arabic RTL - while the home
+screen stayed painted behind it.
+
+The fix removes the mechanism rather than a reproduced bug: one fade transition
+(`GaPageTransitions` in lib/theme.dart) on every platform, so no frame can put two screens
+side by side. If a split is still seen after this build, it is a different fault and the
+report needs the phone model, the browser, and whether the frame was caught during or after
+the transition.
+
+| # | Step | Expected |
+|---|------|----------|
+| T1 | Phone, open the page, tap the speed tile | Speed screen fades in from 4% below; home never appears beside it |
+| T2 | Repeat 20 times, including a fast double tap | Same, no frame with two screens |
+| T3 | Rotate the phone on a screen, then navigate | Same |

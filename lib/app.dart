@@ -10,6 +10,7 @@ import 'router/gateway.dart';
 import 'router/models.dart';
 import 'router/session.dart';
 import 'router/speed.dart';
+import 'security/bio.dart';
 import 'store.dart';
 
 /// Holds the whole live state of the app. Nothing here is persisted except through
@@ -29,6 +30,12 @@ class App extends ChangeNotifier {
   List<WifiNetwork> wifi = <WifiNetwork>[];
   List<LanDevice> devices = <LanDevice>[];
 
+  /// Biometric unlock state. [bioReady] means this phone has a fingerprint or
+  /// face enrolled; [bioOn] means a router login is stored behind it.
+  bool bioReady = false;
+  bool bioOn = false;
+  bool bioBusy = false;
+
   bool get isWeb => kIsWeb;
 
   L get l => L(settings?.arabic ?? true);
@@ -45,6 +52,9 @@ class App extends ChangeNotifier {
       } catch (_) {}
     }
     GaLog.add('app', 'start demo=${kIsWeb}');
+    bioReady = await BioVault.available();
+    bioOn = await BioVault.isOn();
+    GaLog.add('bio', 'ready=$bioReady on=$bioOn platform=${BioVault.platformOk}');
     ready = true;
     notifyListeners();
     await refresh();
@@ -132,6 +142,10 @@ class App extends ChangeNotifier {
         info = await g.info();
         if (info?.readable == true) {
           await settings!.saveRouter(ip: ip, model: info!.model, user: user, pass: pass, save: save);
+          if (bioOn) {
+            await BioVault.save(SavedLogin(ip: ip, user: user, pass: pass));
+            GaLog.add('bio', 'saved login refreshed after sign-in');
+          }
           wifi = await g.wifi();
           devices = await g.devices();
           message = null;
@@ -147,6 +161,49 @@ class App extends ChangeNotifier {
     }
     scanning = false;
     notifyListeners();
+  }
+
+  /// Saves the router login behind the phone's biometrics. Called only after a
+  /// sign-in that already succeeded, so the password is known to be good.
+  Future<void> enableBio(String ip, String user, String pass) async {
+    if (!bioReady) return;
+    await BioVault.save(SavedLogin(ip: ip, user: user, pass: pass));
+    bioOn = true;
+    GaLog.add('bio', 'saved behind biometrics ip=$ip');
+    notifyListeners();
+  }
+
+  Future<void> disableBio() async {
+    await BioVault.wipe();
+    bioOn = false;
+    GaLog.add('bio', 'saved login deleted');
+    notifyListeners();
+  }
+
+  /// Fingerprint / face first, then the stored login. Returns false when the
+  /// prompt is refused or the router refuses the stored password, and the
+  /// caller keeps the password form open.
+  Future<bool> unlockWithBiometrics() async {
+    if (bioBusy) return false;
+    final saved = await BioVault.saved();
+    if (saved == null) {
+      bioOn = false;
+      notifyListeners();
+      return false;
+    }
+    bioBusy = true;
+    notifyListeners();
+    final passed = await BioVault.prompt(l.t('bio_prompt'));
+    GaLog.add('bio', 'prompt passed=$passed');
+    var ok = false;
+    if (passed) {
+      await signIn(saved.ip, saved.user, saved.pass, true);
+      ok = message == null && !demo;
+      GaLog.add('bio', 'unlock ok=$ok');
+    }
+    bioBusy = false;
+    notifyListeners();
+    return ok;
   }
 
   Future<Op> applyWifi(int index, {String? ssid, String? key, int? channel}) async {

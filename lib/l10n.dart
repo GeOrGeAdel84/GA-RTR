@@ -6,6 +6,36 @@ class L {
   const L(this.ar);
 
   static const Map<String, List<String>> _s = {
+    'security': ['الحماية', 'Security'],
+    'bio_title': ['الدخول بالبصمة', 'Unlock with fingerprint / Face ID'],
+    'bio_sub': [
+      'تسجيل الدخول مرة واحدة، وبعدها تفتح التطبيق ببصمة إصبعك أو وجهك بدل كتابة كلمة السر.',
+      'Sign in once; after that the app opens with your fingerprint or face instead of the password.'
+    ],
+    'bio_save': [
+      'احفظ كلمة السر خلف بصمة الجهاز',
+      'Save the password behind the phone lock'
+    ],
+    'bio_unlock': ['افتح بالبصمة', 'Unlock with biometrics'],
+    'bio_or': ['أو اكتب كلمة السر', 'or type the password'],
+    'bio_unsupported': [
+      'البصمة تعمل في تطبيق الأندرويد أو الآيفون فقط، والصفحة هنا لتجربة الواجهة.',
+      'Biometrics work in the Android or iPhone app; this page is for trying the interface.'
+    ],
+    'bio_none_enrolled': [
+      'لا توجد بصمة مسجلة على هذا الجهاز. أضف بصمة أو بصمة الوجه من إعدادات الجهاز أولاً.',
+      'No fingerprint or face is enrolled on this phone. Add one in the device settings first.'
+    ],
+    'bio_clear': ['امسح بيانات الدخول المحفوظة', 'Delete the saved login'],
+    'bio_failed': [
+      'لم تنجح البصمة. اكتب كلمة السر للمتابعة.',
+      'Biometrics did not pass. Type the password to continue.'
+    ],
+    'bio_prompt': ['افتح GA-RTR', 'Unlock GA-RTR'],
+    'bio_need_login': [
+      'سجّل الدخول أولاً، وسيتم حفظ كلمة السر خلف البصمة.',
+      'Sign in first and the password is saved behind biometrics.'
+    ],
     'app_name': ['GA-RTR', 'GA-RTR'],
     'tagline': ['إدارة الراوتر ببساطة', 'Smart RTR management'],
     'tab_home': ['الرئيسية', 'Home'],
